@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEGIS Command Centre</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #080d16;
+    color: #edf4ff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    padding: 20px;
+    background: #101b2b;
+    border-bottom: 1px solid #26364b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    letter-spacing: 4px;
+    font-size: 22px;
+}
+
+header span {
+    color: #50c8e8;
+    font-size: 12px;
+}
+
+main {
+    max-width: 1450px;
+    margin: auto;
+    padding: 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+}
+
+.map-card, .panel {
+    background: #101a29;
+    border: 1px solid #26364b;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.map-heading {
+    padding: 16px;
+    border-bottom: 1px solid #26364b;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.map-heading small {
+    color: #9aabc1;
+}
+
+.map-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    background: white;
+}
+
+.map-container img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: fill;
+    pointer-events: none;
+}
+
+svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.zone {
+    fill: #ff304b;
+    fill-opacity: 0;
+    stroke: #ff304b;
+    stroke-opacity: 0;
+    stroke-width: 5;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.zone:hover, .zone:focus {
+    fill-opacity: .38;
+    stroke-opacity: 1;
+    filter: drop-shadow(0 0 9px red);
+    outline: none;
+}
+
+.zone.selected {
+    fill-opacity: .30;
+    stroke-opacity: 1;
+    stroke-dasharray: 10 5;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.panel {
+    padding: 18px;
+}
+
+.panel h3 {
+    color: #8da9c4;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+#zoneName {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+#zoneDescription {
+    color: #aabbd0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.zone-list {
+    display: grid;
+    gap: 7px;
+}
+
+.zone-button {
+    padding: 11px;
+    background: #0a1421;
+    color: white;
+    border: 1px solid #293b50;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.zone-button:hover,
+.zone-button.active {
+    border-color: #ff304b;
+    background: #301923;
+}
+
+.status {
+    color: #50c8e8;
+    font-size: 12px;
+    margin-top: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 18px;
+    color: #73879d;
+    font-size: 12px;
+}
+
+@media(max-width:850px) {
+    main {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    header {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>AEGIS</h1>
+        <span>AI-POWERED COMMAND CENTRE</span>
+    </div>
+    <span>● INTERACTIVE MAP</span>
+</header>
+
+<main>
+
+<section class="map-card">
+
+    <div class="map-heading">
+        <strong>Town Blueprint</strong>
+        <small>120 cm × 80 cm | Hover or tap zones</small>
+    </div>
+
+    <div class="map-container">
+
+        <!-- Replace this path with your blueprint image -->
+        <img src="assets/aegis-blueprint.jpg"
+             alt="AEGIS Town Blueprint">
+
+        <svg viewBox="0 0 1536 1024"
+             preserveAspectRatio="none">
+
+            <!-- Air Force Command -->
+            <rect class="zone"
+                  data-zone="command"
+                  x="700" y="205"
+                  width="235" height="145"
+                  rx="14"/>
+
+            <!-- Undetected Zone -->
+            <rect class="zone"
+                  data-zone="undetected"
+                  x="1000" y="195"
+                  width="375" height="205"
+                  rx="30"/>
+
+            <!-- Interceptor A -->
+            <path class="zone"
+                  data-zone="interceptorA"
+                  d="M278 566 L278 493
+                  Q286 406 380 390
+                  Q470 373 533 431
+                  Q483 420 451 451
+                  L451 476 L500 476 L500 558 Z"/>
+
+            <!-- Interceptor B -->
+            <path class="zone"
+                  data-zone="interceptorB"
+                  d="M1257 566 L1257 493
+                  Q1249 406 1155 390
+                  Q1065 373 1002 431
+                  Q1052 420 1084 451
+                  L1084 476 L1035 476 L1035 558 Z"/>
+
+            <!-- Central Alarm Tower -->
+            <circle class="zone"
+                    data-zone="alarm"
+                    cx="826" cy="555"
+                    r="112"/>
+
+            <!-- Residential Area A -->
+            <path class="zone"
+                  data-zone="residentialA"
+                  d="M310 585 L700 585
+                  L700 745 L300 745 Z"/>
+
+            <!-- Residential Area B -->
+            <path class="zone"
+                  data-zone="residentialB"
+                  d="M950 585 L1330 585
+                  L1330 745 L950 745 Z"/>
+
+            <!-- Bunker A -->
+            <rect class="zone"
+                  data-zone="bunkerA"
+                  x="320" y="748"
+                  width="270" height="124"/>
+
+            <!-- Bunker B -->
+            <rect class="zone"
+                  data-zone="bunkerB"
+                  x="1090" y="748"
+                  width="275" height="124"/>
+
+            <!-- Town Entry -->
+            <rect class="zone"
+                  data-zone="entry"
+                  x="700" y="786"
+                  width="280" height="125"/>
+
+            <!-- Sensor Towers -->
+            <rect class="zone"
+                  data-zone="sensorNW"
+                  x="180" y="190"
+                  width="140" height="200"/>
+
+            <rect class="zone"
+                  data-zone="sensorNE"
+                  x="1320" y="190"
+                  width="140" height="200"/>
+
+            <rect class="zone"
+                  data-zone="sensorSW"
+                  x="180" y="610"
+                  width="140" height="195"/>
+
+            <rect class="zone"
+                  data-zone="sensorSE"
+                  x="1320" y="610"
+                  width="140" height="195"/>
+
+        </svg>
+    </div>
+
+</section>
+
+<aside class="sidebar">
+
+    <section class="panel">
+        <h3>SELECTED LOCATION</h3>
+
+        <h2 id="zoneName">Town Overview</h2>
+
+        <p id="zoneDescription">
+            Hover over any area of the AEGIS blueprint
+            to highlight it in red and view its details.
+        </p>
+
+        <div class="status" id="zoneStatus">
+            ● MAP READY
+        </div>
+    </section>
+
+    <section class="panel">
+        <h3>MAP ZONES</h3>
+        <div class="zone-list" id="zoneList"></div>
+    </section>
+
+</aside>
+
+</main>
+
+<footer>
+    AEGIS | Interactive Town Monitoring Blueprint
+    <br><br>
+    Static blueprint interaction prototype — not live sensor data.
+</footer>
+
+<script>
+
+const zones = {
+
+    command: [
+        "Air Force Command",
+        "Designated command and emergency coordination area."
+    ],
+
+    undetected: [
+        "Undetected Zone",
+        "Illustrative area representing a monitoring coverage gap."
+    ],
+
+    interceptorA: [
+        "Interceptor A",
+        "First designated response sector in the original town blueprint."
+    ],
+
+    interceptorB: [
+        "Interceptor B",
+        "Second designated response sector in the original town blueprint."
+    ],
+
+    alarm: [
+        "Central Alarm Tower",
+        "Central public notification and emergency alert location."
+    ],
+
+    residentialA: [
+        "Residential Area A",
+        "Civilian residential buildings on the left side of the town."
+    ],
+
+    residentialB: [
+        "Residential Area B",
+        "Civilian residential buildings on the right side of the town."
+    ],
+
+    bunkerA: [
+        "Bunker A",
+        "Designated civilian shelter and accountability location."
+    ],
+
+    bunkerB: [
+        "Bunker B",
+        "Second designated civilian shelter."
+    ],
+
+    entry: [
+        "Town Entry / Exit",
+        "Main access point to the miniature town."
+    ],
+
+    sensorNW: [
+        "North-West Sensor Tower",
+        "Sensor station in the upper-left region."
+    ],
+
+    sensorNE: [
+        "North-East Sensor Tower",
+        "Sensor station in the upper-right region."
+    ],
+
+    sensorSW: [
+        "South-West Sensor Tower",
+        "Sensor station in the lower-left region."
+    ],
+
+    sensorSE: [
+        "South-East Sensor Tower",
+        "Sensor station in the lower-right region."
+    ]
+
+};
+
+const mapZones = document.querySelectorAll(".zone");
+
+const zoneName =
+    document.getElementById("zoneName");
+
+const zoneDescription =
+    document.getElementById("zoneDescription");
+
+const zoneStatus =
+    document.getElementById("zoneStatus");
+
+const zoneList =
+    document.getElementById("zoneList");
+
+let selectedZone = null;
+
+function showZone(id, status = "HOVERING") {
+
+    const zone = zones[id];
+
+    if (!zone) return;
+
+    zoneName.textContent = zone[0];
+
+    zoneDescription.textContent = zone[1];
+
+    zoneStatus.textContent = "● " + status;
+}
+
+function selectZone(id) {
+
+    selectedZone = id;
+
+    mapZones.forEach(zone => {
+
+        zone.classList.toggle(
+            "selected",
+            zone.dataset.zone === id
+        );
+
+    });
+
+    document.querySelectorAll(".zone-button")
+        .forEach(button => {
+
+            button.classList.toggle(
+                "active",
+                button.dataset.zone === id
+            );
+
+        });
+
+    showZone(id, "SELECTED");
+}
+
+// Create sidebar buttons
+Object.entries(zones).forEach(([id, details]) => {
+
+    const button = document.createElement("button");
+
+    button.className = "zone-button";
+
+    button.dataset.zone = id;
+
+    button.textContent = details[0];
+
+    button.addEventListener("click", () => {
+        selectZone(id);
+    });
+
+    zoneList.appendChild(button);
+
+});
+
+// Map interactions
+mapZones.forEach(zone => {
+
+    const id = zone.dataset.zone;
+
+    zone.addEventListener("mouseenter", () => {
+        showZone(id, "HOVERING");
+    });
+
+    zone.addEventListener("mouseleave", () => {
+
+        if (selectedZone) {
+            showZone(selectedZone, "SELECTED");
+        } else {
+            zoneName.textContent = "Town Overview";
+
+            zoneDescription.textContent =
+                "Hover over any area of the AEGIS blueprint " +
+                "to highlight it in red and view its details.";
+
+            zoneStatus.textContent = "● MAP READY";
+        }
+
+    });
+
+    zone.addEventListener("click", () => {
+        selectZone(id);
+    });
+
+    zone.addEventListener("focus", () => {
+        showZone(id, "FOCUSED");
+    });
+
+    zone.addEventListener("keydown", event => {
+
+        if (event.key === "Enter" ||
+            event.key === " ") {
+
+            event.preventDefault();
+            selectZone(id);
+
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
